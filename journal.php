@@ -54,5 +54,5 @@ function jp_bio(){
  }
 }
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.4.0',true);
+ wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.4.1',true);
 },99);

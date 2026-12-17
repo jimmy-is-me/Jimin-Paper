@@ -6,8 +6,8 @@ add_action('after_setup_theme',function(){
  register_nav_menu('journal','側邊選單');
 });
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.4.0');
- wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.4.0',true);
+ wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.4.1');
+ wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.4.1',true);
  if(is_singular() && comments_open() && get_option('thread_comments')) wp_enqueue_script('comment-reply');
 });
 add_action('pre_get_posts',function($q){

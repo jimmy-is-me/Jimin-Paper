@@ -1,4 +1,4 @@
-## Jimin Paper 2.4.0
+## Jimin Paper 2.4.1
 
 - 外觀 → Jimin Paper 統一六個設定分頁，新增網站標題、Logo、Favicon、作者與分類圖示設定。
 - 廣告改用版位選單，提供欄位範例和同意訊號說明。

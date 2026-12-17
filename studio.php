@@ -20,8 +20,8 @@ add_action('admin_enqueue_scripts',function($hook){
  if($hook!=='appearance_page_jp-paper')return;
  wp_enqueue_media();
  if(jp_experience_enabled()&&jp_tab()==='read')JP_Experience::admin_assets('settings_page_wu-blog-experience');
- wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.0');
- wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.0',true);
+ wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.1');
+ wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.1',true);
 });
 function jp_studio(){
  $tab=jp_tab();
