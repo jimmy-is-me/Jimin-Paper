@@ -1,0 +1,27 @@
+name: Publish theme
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fx "Version: $version" jimin-paper/style.css
+          find jimin-paper -name '*.php' -exec php -l {} \; | tee lint.txt
+          ! grep 'Errors parsing' lint.txt || exit 1
+          for file in $(find jimin-paper -name '*.js'); do node --check "$file"; done
+          zip -qr jimin-paper.zip jimin-paper
+          unzip -tq jimin-paper.zip
+          gh release create "v$version" jimin-paper.zip --target "$GITHUB_SHA" --title "Jimin Paper $version" --notes-file CHANGELOG.md --latest
