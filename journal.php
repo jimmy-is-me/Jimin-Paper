@@ -15,7 +15,7 @@ function jp_toolbox_card(){
   $url=$state[$needs?'license_url':'settings_url']??admin_url('admin.php?page=wu-toolbox-modular');
   echo 'v'.esc_html($installed[$file]['Version']).' <a class="button" href="'.esc_url(wp_validate_redirect($url,admin_url('plugins.php'))).'">'.($needs?'前往授權':'Toolbox 設定').'</a>';
  }
- echo '</div><div class="card"><h2>閱讀擴充設定</h2><a href="'.esc_url(admin_url('themes.php?page=jp-ads')).'">廣告與文章選項</a>';
+ echo '</div><div class="card"><h2>其他設定</h2><a href="'.esc_url(jp_url('ads')).'">廣告與文章選項</a>';
 }
 add_action('admin_post_jp_install_wu',function(){
  if(!current_user_can('install_plugins'))wp_die('沒有安裝權限');
@@ -34,7 +34,7 @@ add_action('admin_post_jp_install_wu',function(){
  },20);
  $ok=$up->install($url);
  if($ok!==true)wp_die(is_wp_error($ok)?esc_html($ok->get_error_message()):'無法寫入，請由網路管理員或外掛頁手動安裝。');
- wp_safe_redirect(admin_url('themes.php?page=jp-paper'));exit;
+ wp_safe_redirect(jp_url('extensions'));exit;
 });
 add_action('widgets_init',function(){
  foreach(['before'=>'列表上方','after'=>'列表下方','end'=>'文章下方','foot'=>'全站頁尾'] as $k=>$v)
@@ -54,5 +54,5 @@ function jp_bio(){
  }
 }
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.3.0',true);
+ wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.4.0',true);
 },99);

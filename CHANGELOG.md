@@ -1,7 +1,6 @@
-## Jimin Paper 2.3.0
+## Jimin Paper 2.4.0
 
-- 手機閱讀工具整合、恢復側邊欄小工具，新增四處小工具區。智慧搜尋只列公開文章。
-- 閱讀進度、續讀提示、段落朗讀、中文語音、米色模式、照片燈箱、作者與系列導覽。
-- 外觀 → Jimin Paper 可選裝 WU Toolbox Modular。Paper 免費，Toolbox 授權由外掛獨立管理。
-- 外觀 → Paper 廣告與文章管理 Google 偏好來源、AdSense、聯盟圖片與虛擬 ads.txt。廣告預設停用。
-- 請使用下方 jimin-paper.zip 升級，原始碼 ZIP 僅供獨立安裝。
+- 外觀 → Jimin Paper 統一六個設定分頁，新增網站標題、Logo、Favicon、作者與分類圖示設定。
+- 廣告改用版位選單，提供欄位範例和同意訊號說明。
+- 主工具列直接停止朗讀，手機選單整體捲動與固定寬度小工具調整。
+- 請備份後使用 jimin-paper.zip 覆蓋升級，保留既有選項。

@@ -1,0 +1,21 @@
+#jp-studio{max-width:1120px;margin:24px 20px 60px 0;color:#172f29;font-size:15px}
+#jp-studio>header{background:#123e33;color:#dcffed;padding:28px;border-radius:18px 18px 0 0;position:relative}
+#jp-studio>header h1{color:white;font-weight:700;font-size:30px;margin-top:9px}
+#jp-studio>header a{position:absolute;right:20px;top:25px;color:white}
+#jp-studio>nav{display:flex;overflow:auto;background:white;border-radius:0 0 16px 16px;padding:10px;margin-bottom:22px}
+#jp-studio>nav a{padding:12px 17px;white-space:nowrap;color:#34544b;text-decoration:none;font-weight:600}
+#jp-studio>nav [aria-current]{background:#def3eb;color:#08533f;border-radius:10px}
+#jp-studio .card{margin:14px 0;max-width:none;padding:24px;border:1px solid #dae5e0;border-radius:16px;box-shadow:none}
+#jp-studio .card h2{font-size:20px;margin-top:4px}
+#jp-studio .card p{color:#526762;line-height:1.8;font-size:14px}
+#jp-studio .card label{display:block;margin:15px 0}
+#jp-studio :is(input[type=text],input.regular-text,textarea,select){width:100%;max-width:590px;border:1px solid #b4c6bf;border-radius:9px;padding:6px 12px;margin:5px 0}
+#jp-studio select{padding-right:30px;width:auto}
+#jp-studio input[type=text]:not([hidden]),#jp-studio textarea{display:block}
+#jp-studio .button-primary{background:#105844;border-color:#105844;padding:5px 20px;border-radius:9px}
+.jp-category,.jp-picker{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.jp-category{padding:14px 0;border-top:1px solid #eee}
+.jp-category strong{min-width:120px}
+.jp-picker img{object-fit:contain}
+#jp-studio .button-link{color:#90432c}
+#jp-studio .wrap{margin:0}

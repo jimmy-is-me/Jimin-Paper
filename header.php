@@ -5,13 +5,13 @@
 <?php $home=esc_url(home_url('/')); ?>
 <div id="jp-start"></div><div id="jp-shade" hidden></div>
 <aside id="jp-side" aria-label="筆記導覽">
-<div class="jp-row"><a class="jp-brand" href="<?php echo $home; ?>"><b>J<span>.</span></b><?php bloginfo('name'); ?></a><button class="jp-mobile" id="jp-hide" aria-label="關閉選單"><?php jmp_icon('close'); ?></button></div>
+<div class="jp-row"><a class="jp-brand" href="<?php echo $home; ?>"><?php if(!jp_image(get_theme_mod('jp_logo'))): ?><b>J<span>.</span></b><?php endif; ?><?php bloginfo('name'); ?></a><button class="jp-mobile" id="jp-hide" aria-label="關閉選單"><?php jmp_icon('close'); ?></button></div>
 <div class="paper-scroll"><nav aria-label="主要選單">
 <button data-open="jp-find"><?php jmp_icon('search'); ?>搜尋筆記<kbd>Ctrl K</kbd></button>
 <a <?php if(is_home()) echo 'aria-current="page"'; ?> href="<?php echo $home; ?>"><?php jmp_icon('book'); ?>所有筆記<small><?php echo (int)wp_count_posts('post')->publish; ?></small></a>
 <h2>筆記分類</h2>
 <?php foreach(jmp_terms() as $c): if($c->slug==='uncategorized' && !$c->count) continue; ?>
-<a <?php if(is_category($c->term_id)) echo 'aria-current="page"'; ?> href="<?php echo esc_url(get_category_link($c)); ?>"><?php jmp_icon($c->slug); echo esc_html(jmp_name($c)); ?><small><?php echo (int)$c->count; ?></small></a>
+<a <?php if(is_category($c->term_id)) echo 'aria-current="page"'; ?> href="<?php echo esc_url(get_category_link($c)); ?>"><?php jp_cat_icon($c); echo esc_html(jmp_name($c)); ?><small><?php echo (int)$c->count; ?></small></a>
 <?php endforeach; if(has_nav_menu('journal')) wp_nav_menu(['theme_location'=>'journal','container'=>false,'depth'=>1]); ?>
 </nav>
 <div class="paper-widgets">
@@ -23,12 +23,12 @@
 </section>
 <?php endif; ?>
 </div></div>
-<button class="jp-user" data-open="jp-about"><i>J</i><span>Jimmy Wu<small>關於我</small></span><span>↗</span></button>
+<button class="jp-user" data-open="jp-about"><?php if(!jp_image(get_theme_mod('jp_avatar'))): ?><i>J</i><?php endif; ?><span><?php echo esc_html(jp_brand('name')); ?><small>關於我</small></span><span>↗</span></button>
 </aside>
 <div class="jp-work">
 <header class="jp-head jp-row">
 <button id="jp-menu" class="jp-mobile" aria-label="開啟選單" aria-controls="jp-side" aria-expanded="false"><?php jmp_icon('menu'); ?></button>
-<a href="<?php echo $home; ?>" class="jp-crumb"><?php if(is_singular()): ?>← 所有筆記<?php else: ?><span class="jp-desktop-name">個人手記</span><span class="jp-phone-name"><?php bloginfo('name'); ?></span><?php endif; ?></a>
+<a href="<?php echo $home; ?>" class="jp-crumb"><?php if(is_singular()): ?>← 所有筆記<?php else: ?><span class="jp-desktop-name"><?php echo esc_html(jp_brand('tag')); ?></span><span class="jp-phone-name"><?php bloginfo('name'); ?></span><?php endif; ?></a>
 <div class="jp-tools">
 <?php if(is_singular()): ?><button id="jp-list" data-open="jp-toc" hidden><?php jmp_icon('toc'); ?>目錄</button><button id="jp-share" aria-label="分享文章"><?php jmp_icon('share'); ?></button><?php endif; ?>
 <button data-open="jp-find" aria-label="開啟搜尋"><?php jmp_icon('search'); ?></button>
@@ -36,7 +36,7 @@
 </div><div id="jp-progress"></div></header>
 <dialog id="jp-find" aria-labelledby="searchtitle"><div class="jp-row"><strong id="searchtitle">搜尋筆記</strong><button data-close aria-label="關閉搜尋"><?php jmp_icon('close'); ?></button></div>
 <?php get_search_form(); ?><small>只搜尋文章　·　Enter 搜尋，Esc 關閉</small></dialog>
-<dialog id="jp-about"><div class="jp-row"><strong>Jimmy Wu</strong><button data-close aria-label="關閉"><?php jmp_icon('close'); ?></button></div><p>這裡是我的個人筆記本。寫旅行，也寫心情，偶爾拆解一個讓我好奇的問題，介紹自己喜歡的工具。</p></dialog>
+<dialog id="jp-about"><div class="jp-row"><strong><?php echo esc_html(jp_brand('name')); ?></strong><button data-close aria-label="關閉"><?php jmp_icon('close'); ?></button></div><p><?php echo nl2br(esc_html(jp_brand('about'))); ?></p></dialog>
 <dialog id="jp-toc"><div class="jp-row"><strong>文章目錄</strong><button data-close aria-label="關閉目錄"><?php jmp_icon('close'); ?></button></div><nav></nav></dialog>
 <div id="jp-notice" role="status"></div>
 

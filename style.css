@@ -1,7 +1,7 @@
 /*
 Theme Name: Jimin Paper
 Author: WUMETAX
-Version: 2.3.0
+Version: 2.4.0
 Requires PHP: 7.4
 Requires at least: 6.2
 License: GPL-2.0-or-later
@@ -201,3 +201,22 @@ body:has(.jp-bar:not([hidden])) .wube-launch.wube-floating{display:none!importan
 .jp-controls select{max-width:185px}
 .jp-recent{display:flex;flex-wrap:wrap;gap:5px;margin-block:10px}
 .jp-recent button{overflow-wrap:anywhere}
+.jp-bar #jp-stop:not([hidden]){display:inline-flex;color:#a32121;background:#ffeded;gap:5px;font-weight:700}
+.jp-bar #jp-stop:before{content:"";background:currentColor;width:10px;height:10px;border-radius:2px}
+.jp-bar:has(#jp-stop:not([hidden])) #jp-play svg{display:none}
+.jp-controls strong{width:100%;padding:8px;border-top:1px solid var(--line);font-size:14px}
+.jp-controls .jp-sizes{order:-1}
+.jp-controls label{align-content:center}
+#jp-about p{overflow-wrap:anywhere}
+.jp-brand img,.jp-user img,#jp-side nav img{flex:none}
+@media(max-width:759px){
+ #jp-side{width:min(94vw,380px);height:calc(100dvh - var(--top));padding:0 12px env(safe-area-inset-bottom);overflow-y:auto;overscroll-behavior:contain}
+ #jp-side .paper-scroll{flex:1 0 auto;overflow:visible}
+ #jp-side>.jp-user,#jp-side>.jp-row{flex:none}
+ #jp-side .paper-widgets{overflow:visible;margin:14px 0}
+ .paper-widget{max-width:100%;overflow-x:auto}
+ .paper-widget iframe{display:block;border:none}
+ .jp-bar:has(#jp-stop:not([hidden]))>button:has(+ #jp-play),.jp-bar:has(#jp-stop:not([hidden]))>#jp-stop+button:not([aria-expanded]){display:none}
+ #jp-play svg{display:none}
+}
+@media(max-width:365px){.jp-bar #jp-stop:before{display:none}.jp-bar button{font-size:13px;padding-inline:2px}}

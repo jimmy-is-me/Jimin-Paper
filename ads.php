@@ -10,23 +10,28 @@ add_action('admin_init',function(){
   foreach(['image','link'] as $k)$o[$k]=esc_url_raw($raw[$k]??'',['https']);
   foreach(['limit','interval','min'] as $k)$o[$k]=absint($raw[$k]??0);
   foreach(['exclude','cats'] as $k)$o[$k]=implode(',',wp_parse_id_list($raw[$k]??''));
+  foreach(jp_slots() as $k=>$label)if(isset($raw['mode_'.$k])&&$raw['mode_'.$k]!=='unit')$raw[$k]=$raw['mode_'.$k]==='banner'?'banner':'';
   foreach(jp_slots() as $k=>$label)$o[$k]=preg_match('/^(?:\d{1,20}|banner)$/D',$raw[$k]??'')?$raw[$k]:'';
   return $o;
  }]);
 });
-add_action('admin_menu',function(){
- add_theme_page('Paper 廣告與文章','Paper 廣告與文章','manage_options','jp-ads',function(){
+function jp_ads_panel(){
  echo '<div class="wrap"><h1>Paper 廣告與文章</h1><form action="options.php" method="post">';
  settings_fields('jp_paper');
  echo '<section class="card"><h2>文章與收益設定</h2>';
  foreach(['favorite'=>'顯示 Google 偏好來源（請先確認收錄資格）','ads'=>'啟用廣告（僅公開文章與列表）','desktop'=>'桌面顯示','mobile'=>'手機顯示','guest'=>'僅訪客','bridge'=>'等待 Toolbox 廣告同意訊號，未知時不載入','auto'=>'載入 AdSense 自動廣告（版位及裝置由 Google 管理）','txt'=>'啟用虛擬 ads.txt（僅限網域根目錄，實體檔優先）','banner'=>'允許聯盟圖片廣告'] as $k=>$label)
  echo '<p><label><input type="checkbox" name="jp_paper_options['.$k.']" value="1" '.checked(jp_opt($k,in_array($k,['desktop','mobile','bridge','guest'])),true,false).'>'.$label.'</label></p>';
- echo '</section><section class="card"><h2>版位</h2><p>填入數字廣告單元 ID 或 banner。留空停用。未安裝同意橋接時，請先確認適用的同意機制。自動廣告不受手動版位數量限制。</p>';
- foreach(['publisher'=>'ca-pub- 加 16 位數','image'=>'聯盟圖片 HTTPS','link'=>'聯盟網址 HTTPS','limit'=>'每頁手動廣告上限','min'=>'文章最低字元','interval'=>'列表每幾篇','exclude'=>'排除文章 ID（逗號）','cats'=>'排除分類 ID（逗號）']+jp_slots() as $k=>$label)
- echo '<p><label>'.$label.'<br><input class="regular-text" name="jp_paper_options['.$k.']" value="'.esc_attr(jp_opt($k,['limit'=>3,'min'=>800,'interval'=>5][$k]??'')).'"></label></p>';
+ echo '</section><section class="card"><h2>先選擇廣告來源</h2><p>尚未申請廣告？保持「啟用廣告」關閉即可。已使用酷澎小工具的網站可沿用原小工具，不用在這裡重填。</p><p>AdSense 請從廣告程式碼複製 data-ad-client 至發布商欄位。使用自動廣告時可將下方手動版位全部停用。聯盟圖片只需開啟允許聯盟圖片並填入圖片及目的網址。</p><p>若勾選等待同意，Toolbox 未提供同意訊號時不會顯示。管理員與預覽頁無廣告，請使用登出視窗測試。</p>';
+ $examples=['publisher'=>'ca-pub-1234567890123456','image'=>'https://example.com/banner.webp','link'=>'https://example.com/offer','limit'=>'建議 2～3，最高 10，0 關閉手動廣告','min'=>'例如 1500，較短的文章略過','interval'=>'建議 5，最少每 2 篇','exclude'=>'例如 17,35，留空不排除','cats'=>'例如 1,7，留空不排除'];
+ foreach(['publisher'=>'ca-pub- 加 16 位數','image'=>'聯盟圖片 HTTPS','link'=>'聯盟網址 HTTPS','limit'=>'每頁手動廣告上限','min'=>'文章最低字元','interval'=>'列表每幾篇','exclude'=>'排除文章 ID（逗號）','cats'=>'排除分類 ID（逗號）'] as $k=>$label)
+ echo '<p><label>'.$label.'<br><input class="regular-text" placeholder="'.esc_attr($examples[$k]).'" name="jp_paper_options['.$k.']" value="'.esc_attr(jp_opt($k,['limit'=>3,'min'=>800,'interval'=>5][$k]??'')).'"></label><small>'.esc_html($examples[$k]).'</small></p>';
+ echo '</section><section class="card"><h2>手動版位</h2><p>AdSense 單元請填 data-ad-slot 的純數字，例如 1234567890。聯盟圖片共用上方素材。手動版位可在文章插入短碼 [jp_ad]。</p>';
+ foreach(jp_slots() as $k=>$label){
+ $v=jp_opt($k);
+ echo '<label>'.$label.'　<select data-slot-choice name="jp_paper_options[mode_'.$k.']"><option value="">停用</option><option value="banner" '.selected($v,'banner',false).'>聯盟圖片</option><option value="unit" '.selected(is_numeric($v),true,false).'>AdSense 單元</option></select><input type="text" pattern="[0-9]{1,20}" name="jp_paper_options['.$k.']" placeholder="廣告單元 ID" value="'.esc_attr(is_numeric($v)?$v:'').'"></label>';
+ }
  echo '</section>';submit_button();echo '</form></div>';
- });
-});
+}
 add_action('template_redirect',function(){
  if(!jp_opt('txt')||!jp_opt('publisher')||is_multisite()||wp_parse_url(home_url('/'),PHP_URL_PATH)!=='/'||wp_parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH)!=='/ads.txt'||file_exists(ABSPATH.'ads.txt'))return;
  status_header(200);header('Content-Type: text/plain; charset=utf-8');

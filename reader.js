@@ -28,7 +28,12 @@ if(save){
  const sync=()=>b.textContent=save.getAttribute('aria-pressed')==='true'?'已收藏':'收藏';
  new MutationObserver(sync).observe(save,{attributes:true,attributeFilter:['aria-pressed']});sync();bar.insertBefore(b,more);
 }
-panel.append(q('#jp-stop'),q('a',bar));
+const stop=q('#jp-stop');
+stop.textContent='停止';stop.onclick=(fn=>()=>{fn();close()})(stop.onclick);
+panel.append(q('a',bar));
+if(q('#jp-here'))q('#jp-here').insertAdjacentHTML('beforebegin','<strong>朗讀設定</strong>');
+const speed=q('#jp-rate');if(speed)for(const op of speed.options){const v=op.value;op.value=v;op.textContent=v+' 倍速'}
+
 if(launch?.classList.contains('wube-floating')){
  launch.hidden=true;
  all('button',launch).forEach(b=>panel.append(btn(b.getAttribute('aria-label')||'搜尋',()=>{close();b.click()})));
@@ -98,4 +103,19 @@ let start;
 d.ontouchstart=e=>start=e.touches.length===1?e.touches[0].clientX:null;
 d.ontouchend=e=>{if(start==null)return;let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>70)open(i-Math.sign(dx));start=null};
 photos.forEach((x,n)=>{x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-label','放大圖片 '+x.alt);x.onclick=()=>open(n);x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n)}}});
+})();
+(()=>{
+ const resize=()=>{
+ document.querySelectorAll('.paper-widget iframe').forEach(f=>{
+ const width=parseFloat(f.getAttribute('width')||f.style.width);
+ const area=f.closest('.paper-widget').clientWidth;
+ if(!width||width<150||!area)return;
+ const scale=Math.min(1,area/width);
+ f.style.maxWidth='none';
+ f.style.zoom=String(scale);
+ });
+ };
+ resize();addEventListener('resize',resize);addEventListener('load',resize);
+ const widgets=document.querySelector('.paper-widgets');
+ if(widgets)new MutationObserver(resize).observe(widgets,{childList:true,subtree:true});
 })();

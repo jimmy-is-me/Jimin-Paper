@@ -17,7 +17,7 @@ final class JP_Experience {
  static function options(){return wp_parse_args(get_option(self::OPT,[]),self::defaults());}
  static function on($k){return !empty(self::options()[$k]);}
  static function init(){
-  add_action('admin_menu',[__CLASS__,'menu']); add_action('admin_init',[__CLASS__,'settings']); add_action('admin_post_wube_upload_font',[__CLASS__,'upload_font']); add_filter('body_class',[__CLASS__,'body_classes']); add_action('admin_enqueue_scripts',[__CLASS__,'admin_assets']);
+   add_action('admin_init',[__CLASS__,'settings']); add_action('admin_post_wube_upload_font',[__CLASS__,'upload_font']); add_filter('body_class',[__CLASS__,'body_classes']); add_action('admin_enqueue_scripts',[__CLASS__,'admin_assets']);
   add_action('wp_enqueue_scripts',[__CLASS__,'assets']); add_action('rest_api_init',[__CLASS__,'routes']);
   add_action('loop_start',[__CLASS__,'home']); add_action('loop_end',[__CLASS__,'home_end']); add_action('wp_footer',[__CLASS__,'footer']);
   add_filter('the_content',[__CLASS__,'article'],30);

@@ -81,7 +81,7 @@ function cancel(){
  token++;if(current)synth.cancel();current=null;
 }
 function reset(){
- cancel();active=paused=false;stop.hidden=true;label.textContent='朗讀';
+ cancel();active=paused=false;stop.hidden=true;label.textContent='開始朗讀';
  nodes[index]?.classList.remove('jp-speaking');
 }
 function speak(){
@@ -103,7 +103,7 @@ function start(i,text){
 function fromHere(){const sel=selected();if(sel)getSelection().removeAllRanges();start(sel?.i??visible(),sel?.text)}
 here.onmousedown=e=>e.preventDefault();
 here.onclick=fromHere;
-play.hidden=false;play.onmousedown=e=>e.preventDefault();
+play.hidden=false;label.textContent='開始朗讀';play.onmousedown=e=>e.preventDefault();
 play.onclick=()=>{
  if(!active)return fromHere();
  if(paused){paused=false;label.textContent='暫停';speak()}
