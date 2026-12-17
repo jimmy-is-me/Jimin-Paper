@@ -1,0 +1,1 @@
+<form class="jp-search" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>"><?php jmp_icon('search'); ?><input type="search" name="s" placeholder="輸入關鍵字…" value="<?php echo esc_attr(get_search_query(false)); ?>" aria-label="搜尋關鍵字"><button type="submit">搜尋</button></form>
