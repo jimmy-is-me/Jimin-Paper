@@ -28,7 +28,7 @@ function adjust(n){
  q('#jp-minus').disabled=size<=16;q('#jp-plus').disabled=size>=30;
 }
 adjust(size);q('#jp-minus').onclick=()=>adjust(size-2);q('#jp-plus').onclick=()=>adjust(size+2);q('#jp-size').onclick=()=>adjust(18);
-const progress=()=>q('#jp-progress').style.width=Math.min(100,Math.max(0,100*scrollY/Math.max(1,html.scrollHeight-innerHeight)))+'%';
+const progress=()=>q('#jp-progress').style.width=Math.min(100,Math.max(0,100*(innerHeight-body.getBoundingClientRect().top)/Math.max(1,body.offsetHeight)))+'%';
 addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();
 all('.jp-body h2').forEach((el,i)=>{
  el.id=el.id||'part-'+(i+1);const a=document.createElement('a');a.href='#'+encodeURIComponent(el.id);a.textContent=el.textContent;a.onclick=()=>q('#jp-toc').close();q('#jp-toc nav').append(a);q('#jp-list').hidden=false
@@ -37,20 +37,21 @@ function notice(s){q('#jp-notice').textContent=s;setTimeout(()=>q('#jp-notice').
 q('#jp-share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);notice('已複製文章網址')}}catch(e){if(e.name!=='AbortError')prompt('複製文章連結',location.href)}};
 const bar=q('.jp-bar');
 const nodes=[...body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,blockquote')]
- .filter(x=>!x.closest('.wube,[data-wube-article],nav,form,[hidden], [aria-hidden=true]')&&!x.querySelector('p,li,blockquote')&&x.innerText.trim()&&x.getClientRects().length);
-if(!nodes.length)return;
+ .filter(x=>!x.closest('.jp-ad,.wube,[data-wube-article],nav,form,[hidden], [aria-hidden=true]')&&!x.querySelector('p,li,blockquote')&&x.innerText.trim()&&x.getClientRects().length);
+if(!nodes.length){bar.hidden=true;return}
 const visible=()=>Math.max(0,nodes.findIndex(x=>x.getBoundingClientRect().bottom>Math.min(145,innerHeight*.25)));
 const panel=document.createElement('div');
 panel.className='jp-controls';
 panel.innerHTML='<button type="button" id="jp-mark">記住位置</button><button type="button" id="jp-return" hidden>回書籤</button>';
 const more=document.createElement("button");more.textContent="工具";more.setAttribute("aria-expanded","false");panel.hidden=true;bar.append(more,panel);more.onmousedown=e=>e.preventDefault();more.onclick=()=>{panel.hidden=!panel.hidden;more.setAttribute("aria-expanded",String(!panel.hidden))};
-const markKey='bookmark:'+location.pathname+location.search;
-function marked(){const key=pref(markKey);return key?nodes.find(x=>x.innerText.trim().slice(0,80)===key):null}
+const markKey='scrollmark:'+location.pathname;
+if(body.querySelector('.post-password-form')||document.body?.classList?.contains('post-password-required'))q('#jp-mark').hidden=true;
+function marked(){const key=pref(markKey);return key?nodes[Number(key)-1]:null}
 const back=q('#jp-return');
 back.hidden=!marked();
 back.onclick=()=>marked()?.scrollIntoView({block:'center'});
 q('#jp-mark').onclick=()=>{
- pref(markKey,nodes[visible()].innerText.trim().slice(0,80));
+ pref(markKey,String(visible()+1));
  back.hidden=!marked();notice(back.hidden?'瀏覽器未允許儲存':'已在此裝置記住段落');
 };
 if(!('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window))return;
@@ -58,6 +59,15 @@ const synth=window.speechSynthesis,play=q('#jp-play'),stop=q('#jp-stop'),label=p
 panel.insertAdjacentHTML('afterbegin','<button id="jp-here">從這段讀</button><button id="jp-prev" aria-label="上一段">上段</button><button id="jp-next" aria-label="下一段">下段</button><select id="jp-rate" aria-label="朗讀速度"><option>0.8</option><option>1</option><option>1.2</option><option>1.5</option><option>2</option></select>');
 const rate=q('#jp-rate'),here=q('#jp-here');
 rate.value=pref('rate')||'1';
+panel.insertAdjacentHTML('beforeend','<select id="jp-voice" aria-label="語音"><option value="">系統語音</option></select><label><input id="jp-follow" type="checkbox">跟隨朗讀</label><button id="jp-pick">點段落朗讀</button><button id="jp-resume">上次朗讀</button>');
+const voice=q('#jp-voice'),follow=q('#jp-follow'),lastKey='spoken:'+location.pathname;
+const voices=()=>{if(!synth.getVoices)return;voice.length=1;for(const v of synth.getVoices().filter(x=>/^zh/i.test(x.lang)))voice.add(new Option(v.name,v.voiceURI));voice.value=pref('voice')||''};
+voices();synth.addEventListener?.('voiceschanged',voices);
+voice.onchange=()=>pref('voice',voice.value);
+follow.checked=pref('follow')!=='0';follow.onchange=()=>pref('follow',follow.checked?'1':'0');
+q('#jp-resume').hidden=!pref(lastKey);
+q('#jp-resume').onclick=()=>start(Number(pref(lastKey))||0);
+q('#jp-pick').onclick=()=>{panel.hidden=true;more.setAttribute('aria-expanded','false');notice('請點選文章中的段落');body.addEventListener('click',e=>{const i=nodes.findIndex(x=>x.contains(e.target));if(i>=0){e.preventDefault();start(i)}},{once:true})};
 let index=0,queue=[],current=null,token=0,active=false,paused=false;
 function selected(){
  const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
@@ -77,7 +87,7 @@ function reset(){
 function speak(){
  if(!queue.length){if(index+1>=nodes.length)return reset();return start(index+1)}
  const id=++token,u=current=new SpeechSynthesisUtterance(queue[0]);
- u.lang='zh-TW';u.rate=Number(rate.value)||1;
+ u.lang='zh-TW';if(voice.value)u.voice=synth.getVoices().find(x=>x.voiceURI===voice.value)||null;u.rate=Number(rate.value)||1;
  u.onend=()=>{if(token!==id)return;current=null;queue.shift();speak()};
  u.onerror=()=>{if(token===id){reset();notice('無法朗讀，請確認裝置語音設定')}};
  synth.speak(u);
@@ -85,7 +95,7 @@ function speak(){
 function start(i,text){
  reset();index=Math.min(nodes.length-1,Math.max(0,i));
  const node=nodes[index],rect=node.getBoundingClientRect();
- if(rect.bottom<80||rect.top>innerHeight-160)node.scrollIntoView({block:'center'});
+ if(window.WUBE?.post&&window.WUBE.history){pref(lastKey,String(index));q('#jp-resume').hidden=false}if(follow.checked&&(rect.bottom<80||rect.top>innerHeight-160))node.scrollIntoView({block:'center'});
  node.classList.add('jp-speaking');
  queue=(text||node.innerText).match(/[^。！？!?\n]{1,90}[。！？!?]?|[。！？!?]/gu)||[];
  active=true;stop.hidden=false;label.textContent='暫停';speak();

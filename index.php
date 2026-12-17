@@ -3,10 +3,10 @@
 <?php if(is_singular() && have_posts()): the_post(); ?>
 <article class="jp-read">
 <h1><?php the_title(); ?></h1>
-<?php if(is_single()) jmp_meta(); ?>
+<?php if(is_single()){jmp_meta();if(!post_password_required()) echo "<small>最後更新 ".esc_html(get_the_modified_date())."</small>";} jp_ad("start"); ?>
 <?php if(has_post_thumbnail() && !post_password_required()) the_post_thumbnail('large',['class'=>'jp-cover']); ?>
 <div class="jp-body"><?php the_content(); wp_link_pages(); ?></div>
-<?php the_tags('<p>＃','　＃','</p>'); the_post_navigation(); if(comments_open() || get_comments_number()) comments_template(); ?>
+<?php jp_ad("end"); jp_bio();dynamic_sidebar("paper-end"); the_tags('<p>＃','　＃','</p>'); the_post_navigation(); if(comments_open() || get_comments_number()) comments_template(); ?>
 </article>
 <div class="jp-bar" aria-label="閱讀工具" role="group">
 <button id="jp-minus" aria-label="縮小字級">A−</button>
@@ -35,6 +35,7 @@ $old=isset($_GET['oldest']) && $_GET['oldest']==='1'; ?>
 <?php endforeach; ?>
 </nav>
 <?php endif; ?>
+<?php dynamic_sidebar("paper-before"); ?>
 <section aria-label="文章列表">
 <?php if(!have_posts()): ?><div class="jp-empty"><h2><?php echo is_search()?'找不到符合的文章':'這裡還沒有筆記'; ?></h2><a href="<?php echo esc_url(home_url('/')); ?>">回到所有筆記 →</a></div><?php endif; ?>
 <?php while(have_posts()): the_post(); ?>
@@ -44,6 +45,6 @@ $old=isset($_GET['oldest']) && $_GET['oldest']==='1'; ?>
 <a class="jp-more" href="<?php the_permalink(); ?>">閱讀全文　↗</a></div>
 <?php if(has_post_thumbnail() && !post_password_required()): ?><a class="jp-photo" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>"><?php the_post_thumbnail('large'); ?></a><?php endif; ?>
 </article>
-<?php endwhile; the_posts_pagination(); ?></section>
+<?php jp_ad("list"); endwhile; the_posts_pagination(); dynamic_sidebar("paper-after"); ?></section>
 <?php endif; ?></main>
 <?php get_footer(); ?>

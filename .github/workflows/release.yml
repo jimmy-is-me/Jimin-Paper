@@ -18,9 +18,10 @@ jobs:
           set -euo pipefail
           version=$(cat VERSION)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir jimin-paper
+          cp -r *.php *.js style.css screenshot.jpg huninn.ttf experience jimin-paper/
           grep -Fx "Version: $version" jimin-paper/style.css
-          find jimin-paper -name '*.php' -exec php -l {} \; | tee lint.txt
-          ! grep 'Errors parsing' lint.txt || exit 1
+          for file in $(find jimin-paper -name '*.php'); do php -l "$file"; done
           for file in $(find jimin-paper -name '*.js'); do node --check "$file"; done
           zip -qr jimin-paper.zip jimin-paper
           unzip -tq jimin-paper.zip

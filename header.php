@@ -15,6 +15,7 @@
 <?php endforeach; if(has_nav_menu('journal')) wp_nav_menu(['theme_location'=>'journal','container'=>false,'depth'=>1]); ?>
 </nav>
 <div class="paper-widgets">
+<?php jp_ad("sidebar"); ?>
 <?php if(!dynamic_sidebar('paper-tools')): ?>
 <section class="paper-widget">
 <small>合作推薦 · 分潤連結</small>

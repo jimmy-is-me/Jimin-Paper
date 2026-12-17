@@ -11,6 +11,7 @@ add_filter('body_class',function($classes){
 add_action('admin_menu',function(){
  add_theme_page('Jimin Paper','Jimin Paper','manage_options','jp-paper',function(){
   echo '<div class="wrap"><h1>Jimin Paper · 擴充管理</h1><p>內建 jf open 粉圓 2.1，擴充隨佈景主題更新。</p><div class="card"><h2>WU Blog Experience</h2><p>文章探索、標籤雲、閱讀收藏、搜尋及歷史紀錄。切換主題時保留設定。</p>';
+  jp_toolbox_card();
   if(class_exists('WUBE')) echo '<p>正在使用獨立外掛。請先在外掛頁停用 WU Blog Experience，再回來啟用內建版。無須刪除舊資料。</p>';
   else {
    echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="jp_toggle">';
@@ -30,7 +31,7 @@ add_action('admin_post_jp_toggle',function(){
  wp_safe_redirect(admin_url('themes.php?page=jp-paper'));exit;
 });
 add_filter('update_themes_github.com',function($result,$data,$slug){
- if($slug!=='jimin-paper') return $result;
+ if($slug!=='jimin-paper' || get_template()!==$slug) return $result;
  $repo='https://github.com/jimmy-is-me/Jimin-Paper';
  $response=wp_safe_remote_get('https://api.github.com/repos/jimmy-is-me/Jimin-Paper/releases/latest',['timeout'=>6]);
  if(wp_remote_retrieve_response_code($response)!==200) return $result;
@@ -43,3 +44,7 @@ add_filter('update_themes_github.com',function($result,$data,$slug){
  }
  return $result;
 },10,3);
+add_action('admin_notices',function(){
+ if(get_template()!=='jimin-paper'&&current_user_can('update_themes'))
+ echo '<div class="notice notice-warning"><p>目前使用不同資料夾名稱。請安裝 <a href="https://github.com/jimmy-is-me/Jimin-Paper/releases/latest/download/jimin-paper.zip">jimin-paper.zip</a> 並啟用正式版本，以取得後台更新。</p></div>';
+});
