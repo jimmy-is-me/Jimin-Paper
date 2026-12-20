@@ -20,6 +20,19 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!shade.hidden)shade.onclick();
  if(!e.defaultPrevented&&!window.WUBE?.search&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!q('dialog[open]'))show('jp-find')}
 });
+// The server renders usable links in the default layout; JS only remembers visitor preferences.
+const entries=q('.jp-entries'), layout=q('.jp-layout-switch');
+if(entries&&layout){
+ const select=layout.querySelector('select'),allowed=['mixed','cards','list','text'],key='layout:'+entries.dataset.layoutScope;
+ function setLayout(value){
+  if(!allowed.includes(value))return;
+  for(const mode of allowed)entries.classList.toggle('jp-layout-'+mode,mode===value);
+  select.value=value;
+ }
+ setLayout(pref(key)||select.value);
+ select.addEventListener('change',()=>{setLayout(select.value);pref(key,select.value)});
+ layout.hidden=false;
+}
 const body=q('.jp-body');if(!body)return;
 let size=Number(pref('size'))||18;
 function adjust(n){
@@ -28,16 +41,58 @@ function adjust(n){
  q('#jp-minus').disabled=size<=16;q('#jp-plus').disabled=size>=30;
 }
 adjust(size);q('#jp-minus').onclick=()=>adjust(size-2);q('#jp-plus').onclick=()=>adjust(size+2);q('#jp-size').onclick=()=>adjust(18);
-const progress=()=>q('#jp-progress').style.width=Math.min(100,Math.max(0,100*(innerHeight-body.getBoundingClientRect().top)/Math.max(1,body.offsetHeight)))+'%';
-addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();
-all('.jp-body h2').forEach((el,i)=>{
- el.id=el.id||'part-'+(i+1);const a=document.createElement('a');a.href='#'+encodeURIComponent(el.id);a.textContent=el.textContent;a.onclick=()=>q('#jp-toc').close();q('#jp-toc nav').append(a);q('#jp-list').hidden=false
+const excluded='.jp-ad,.wube,.wube-card,.jp-related,[data-wube-article],nav,form,[hidden],[aria-hidden=true]';
+const toc=q('#jp-toc'),tocNav=toc.querySelector('nav'),tocButton=q('#jp-list');
+const selector=window.JPDisplay?.tocH3===false?'h2':'h2,h3';
+const headings=[...body.querySelectorAll(selector)].filter(el=>!el.closest(excluded)&&el.textContent.trim());
+const usedIds=new Set([...document.querySelectorAll('[id]')].map(el=>el.id)),seen=new Set(),links=[];
+let h2Count=0,h3Count=0;
+headings.forEach((el)=>{
+ const base=el.tagName==='H2'?'part-'+(++h2Count):'part-sub-'+(++h3Count);
+ // Preserve valid author-provided anchors; generated anchors do not collide with any existing ID.
+ if(!el.id||seen.has(el.id)||document.getElementById(el.id)!==el){
+  let id=base,suffix=2;
+  while(usedIds.has(id))id=base+'-'+suffix++;
+  el.id=id;usedIds.add(id);
+ }
+ seen.add(el.id);
+ const a=document.createElement('a');a.href='#'+encodeURIComponent(el.id);a.textContent=el.textContent.trim();
+ a.className=el.tagName==='H3'?'jp-toc-sub':'jp-toc-main';
+ a.addEventListener('click',()=>toc.close());tocNav.append(a);links.push(a);
 });
+tocButton.hidden=!links.length;
+// Ignore trailing/leading extension and ad modules when measuring the text itself.
+function readingBounds(root){
+ const content=[...root.children].filter(el=>!el.matches('.wube,.jp-related,.jp-ad,.jp-code-tools,[hidden]')&&el.getClientRects().length);
+ if(!content.length)return root.getBoundingClientRect();
+ const top=content[0].getBoundingClientRect().top,bottom=content[content.length-1].getBoundingClientRect().bottom;
+ return {top,height:Math.max(1,bottom-top)};
+}
+let scheduled=false,currentHeading=-1;
+function updateReading(){
+ scheduled=false;
+ const rect=readingBounds(body),head=q('.jp-head').getBoundingClientRect();
+ const percent=Math.min(100,Math.max(0,100*(innerHeight-rect.top)/Math.max(1,rect.height)));
+ q('#jp-progress').style.width=percent+'%';
+ let next=-1;
+ const readingLine=Math.max(0,head.bottom)+36;
+ for(let i=0;i<headings.length;i++){if(headings[i].getBoundingClientRect().top<=readingLine)next=i;else break}
+ if(next!==currentHeading){
+  if(links[currentHeading])links[currentHeading].removeAttribute('aria-current');
+  currentHeading=next;if(links[currentHeading])links[currentHeading].setAttribute('aria-current','location');
+ }
+}
+function scheduleReading(){if(!scheduled){scheduled=true;requestAnimationFrame(updateReading)}}
+addEventListener('scroll',scheduleReading,{passive:true});addEventListener('resize',scheduleReading);addEventListener('load',scheduleReading);
+if('ResizeObserver'in window)new ResizeObserver(scheduleReading).observe(body);
+tocButton.addEventListener('click',()=>{updateReading();links[currentHeading]?.scrollIntoView({block:'nearest'})});
+updateReading();
 function notice(s){q('#jp-notice').textContent=s;setTimeout(()=>q('#jp-notice').textContent='',2700)}
 q('#jp-share').onclick=async()=>{try{if(navigator.share)await navigator.share({title:document.title,url:location.href});else{await navigator.clipboard.writeText(location.href);notice('已複製文章網址')}}catch(e){if(e.name!=='AbortError')prompt('複製文章連結',location.href)}};
 const bar=q('.jp-bar');
+if(bar.hidden||body.querySelector('.post-password-form'))return;
 const nodes=[...body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th,figcaption,blockquote')]
- .filter(x=>!x.closest('.jp-ad,.wube,[data-wube-article],nav,form,[hidden], [aria-hidden=true]')&&!x.querySelector('p,li,blockquote')&&x.innerText.trim()&&x.getClientRects().length);
+ .filter(x=>!x.closest(excluded)&&!x.querySelector('p,li,blockquote')&&x.innerText.trim()&&x.getClientRects().length);
 if(!nodes.length){bar.hidden=true;return}
 const visible=()=>Math.max(0,nodes.findIndex(x=>x.getBoundingClientRect().bottom>Math.min(145,innerHeight*.25)));
 const panel=document.createElement('div');

@@ -3,18 +3,18 @@
 <?php if(is_singular() && have_posts()): the_post(); ?>
 <article class="jp-read">
 <h1><?php the_title(); ?></h1>
-<?php if(is_single()){jmp_meta();if(!post_password_required()) echo "<small>最後更新 ".esc_html(get_the_modified_date())."</small>";} jp_ad("start"); ?>
+<?php if(is_single()){jmp_meta();if(!post_password_required()&&get_the_modified_date('Y-m-d')!==get_the_date('Y-m-d')) echo '<small class="jp-modified">最後更新 '.esc_html(get_the_modified_date('Y.m.d')).'</small>';} jp_ad("start"); ?>
 <?php if(has_post_thumbnail() && !post_password_required()) the_post_thumbnail('large',['class'=>'jp-cover']); ?>
 <div class="jp-body"><?php the_content(); wp_link_pages(); ?></div>
-<?php jp_ad("end"); jp_bio();dynamic_sidebar("paper-end"); the_tags('<p>＃','　＃','</p>'); the_post_navigation(); if(comments_open() || get_comments_number()) comments_template(); ?>
+<?php jp_ad("end"); jp_bio(); if(!jp_experience_enabled()&&!class_exists('WUBE'))echo jp_related_posts(get_post()); dynamic_sidebar("paper-end"); the_tags('<p>＃','　＃','</p>'); the_post_navigation(); if(comments_open() || get_comments_number()) comments_template(); ?>
 </article>
-<div class="jp-bar" aria-label="閱讀工具" role="group">
+<div class="jp-dock-slot"><div class="jp-bar" aria-label="閱讀工具" role="group" <?php if(jp_display('dock')==='off'||post_password_required())echo 'hidden'; ?>>
 <button id="jp-minus" aria-label="縮小字級">A−</button>
 <button id="jp-size" title="按一下還原預設字級" aria-live="polite">字級 18 px</button>
 <button id="jp-plus" aria-label="放大字級">A+</button>
 <button id="jp-play" hidden><?php jmp_icon('play'); ?><span>朗讀</span></button>
 <button id="jp-stop" hidden aria-label="停止朗讀">■</button>
-<a href="#jp-start" aria-label="回到頂端"><?php jmp_icon('up'); ?></a></div>
+<a href="#jp-start" aria-label="回到頂端"><?php jmp_icon('up'); ?></a></div></div>
 <?php else:
 $selected=(int)get_query_var('cat');
 $old=isset($_GET['oldest']) && $_GET['oldest']==='1'; ?>
@@ -35,16 +35,18 @@ $old=isset($_GET['oldest']) && $_GET['oldest']==='1'; ?>
 <?php endforeach; ?>
 </nav>
 <?php endif; ?>
-<?php dynamic_sidebar("paper-before"); ?>
-<section aria-label="文章列表">
+<?php jp_resume_placeholder(); dynamic_sidebar("paper-before"); ?>
+<div class="jp-list-tools"><?php jp_layout_switch(); ?></div>
+<section class="jp-entries jp-layout-<?php echo esc_attr(jp_current_layout()); ?>" data-layout-scope="<?php echo is_home()?'home':'archive'; ?>" aria-label="文章列表">
 <?php if(!have_posts()): ?><div class="jp-empty"><h2><?php echo is_search()?'找不到符合的文章':'這裡還沒有筆記'; ?></h2><a href="<?php echo esc_url(home_url('/')); ?>">回到所有筆記 →</a></div><?php endif; ?>
 <?php while(have_posts()): the_post(); ?>
-<article class="jp-entry">
-<div><?php jmp_meta(); ?><h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-<p><?php echo esc_html(wp_html_excerpt(wp_strip_all_tags(get_the_excerpt()),120,'…')); ?></p>
-<a class="jp-more" href="<?php the_permalink(); ?>">閱讀全文　↗</a></div>
+<article <?php post_class('jp-entry'.($wp_query->current_post===0?' jp-featured-entry':'').(has_post_thumbnail()&&!post_password_required()?'':' jp-no-photo')); ?>>
+<div class="jp-entry-copy"><?php jmp_meta(); ?><h2><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
+<p><?php echo post_password_required()?'此文章需要密碼才能閱讀。':esc_html(wp_html_excerpt(wp_strip_all_tags(get_the_excerpt()),120,'…')); ?></p>
+<a class="jp-more" href="<?php the_permalink(); ?>">閱讀全文 <span aria-hidden="true">↗</span></a></div>
 <?php if(has_post_thumbnail() && !post_password_required()): ?><a class="jp-photo" href="<?php the_permalink(); ?>" aria-label="<?php the_title_attribute(); ?>"><?php the_post_thumbnail('large'); ?></a><?php endif; ?>
 </article>
-<?php jp_ad("list"); endwhile; the_posts_pagination(); dynamic_sidebar("paper-after"); ?></section>
+<?php jp_ad("list"); endwhile; ?></section>
+<?php the_posts_pagination(); dynamic_sidebar("paper-after"); ?>
 <?php endif; ?></main>
 <?php get_footer(); ?>

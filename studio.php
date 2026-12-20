@@ -20,18 +20,19 @@ add_action('admin_enqueue_scripts',function($hook){
  if($hook!=='appearance_page_jp-paper')return;
  wp_enqueue_media();
  if(jp_experience_enabled()&&jp_tab()==='read')JP_Experience::admin_assets('settings_page_wu-blog-experience');
- wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.1');
- wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.1',true);
+ wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.2');
+ wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.2',true);
 });
 function jp_studio(){
  $tab=jp_tab();
- echo '<div class="wrap" id="jp-studio"><header><small>WUMETAX　 /　 PAPER 2.4</small><h1>Jimin Paper</h1><a href="'.esc_url(home_url('/')).'" target="_blank">查看網站 ↗</a></header><nav>';
- foreach(['brand'=>'網站與關於我','icons'=>'分類圖示','read'=>'閱讀與探索','widgets'=>'側欄小工具','ads'=>'廣告與版位','extensions'=>'擴充管理'] as $k=>$v)
+ echo '<div class="wrap" id="jp-studio"><header><small>WUMETAX　 /　 PAPER 2.4.2</small><h1>Jimin Paper</h1><a href="'.esc_url(home_url('/')).'" target="_blank">查看網站 ↗</a></header><nav>';
+ foreach(['brand'=>'網站與關於我','icons'=>'分類圖示','read'=>'閱讀與探索','display'=>'文章外觀與動畫','widgets'=>'側欄小工具','ads'=>'廣告與版位','extensions'=>'擴充管理'] as $k=>$v)
  echo '<a '.($tab===$k?'aria-current="page"':'').' href="'.esc_url(jp_url($k)).'">'.$v.'</a>';
  echo '</nav>';settings_errors();
  if(isset($_GET['done']))echo '<p role="status">已儲存變更。</p>';
  if($tab==='ads')jp_ads_panel();
  elseif($tab==='extensions')jp_extensions();
+ elseif($tab==='display')jp_display_panel();
  elseif($tab==='widgets'){
  echo '<section class="card"><h2>側欄與頁尾</h2><p>桌機與手機共用 paper-tools。從下方開啟 WordPress 編輯器，將酷澎小工具放入側欄；建議使用響應式寬度。固定寬度的 iframe 會自動縮放。</p><a class="button" href="'.esc_url(admin_url('widgets.php')).'">編輯小工具 ↗</a></section>';
  }elseif($tab==='read'){

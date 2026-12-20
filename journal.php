@@ -45,14 +45,8 @@ function jp_bio(){
  echo '<section class="jp-bio"><strong>'.esc_html(get_the_author()).'</strong><p>'.esc_html(get_the_author_meta('description')).'</p><a href="'.esc_url(get_feed_link()).'">RSS 訂閱</a>';
  if(jp_opt('favorite'))echo ' · <a target="_blank" rel="noopener" href="'.esc_url('https://www.google.com/preferences/favorites?q='.rawurlencode(wp_parse_url(home_url(),PHP_URL_HOST))).'">加入 Google 偏好來源</a>';
  echo '</section>';
- $series=get_post_meta(get_the_ID(),'paper_series',true);
- if(is_string($series)&&$series!==''){
-  echo '<details><summary>系列 · '.esc_html($series).'</summary>';
-  foreach(get_posts(['meta_key'=>'paper_series','meta_value'=>$series,'has_password'=>false,'numberposts'=>50,'order'=>'ASC']) as $post)
-   echo '<p><a href="'.esc_url(get_permalink($post)).'">'.esc_html(get_the_title($post)).'</a></p>';
-  echo '</details>';
- }
+ jp_series_navigation(get_post());
 }
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.4.1',true);
+ wp_enqueue_script('jp-reader',get_theme_file_uri('reader.js'),['jimin-paper'],'2.4.2',true);
 },99);

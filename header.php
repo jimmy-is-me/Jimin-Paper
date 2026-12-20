@@ -37,6 +37,6 @@
 <dialog id="jp-find" aria-labelledby="searchtitle"><div class="jp-row"><strong id="searchtitle">搜尋筆記</strong><button data-close aria-label="關閉搜尋"><?php jmp_icon('close'); ?></button></div>
 <?php get_search_form(); ?><small>只搜尋文章　·　Enter 搜尋，Esc 關閉</small></dialog>
 <dialog id="jp-about"><div class="jp-row"><strong><?php echo esc_html(jp_brand('name')); ?></strong><button data-close aria-label="關閉"><?php jmp_icon('close'); ?></button></div><p><?php echo nl2br(esc_html(jp_brand('about'))); ?></p></dialog>
-<dialog id="jp-toc"><div class="jp-row"><strong>文章目錄</strong><button data-close aria-label="關閉目錄"><?php jmp_icon('close'); ?></button></div><nav></nav></dialog>
+<dialog id="jp-toc" aria-labelledby="jp-toc-title"><div class="jp-row"><strong id="jp-toc-title">文章目錄</strong><button data-close aria-label="關閉目錄"><?php jmp_icon('close'); ?></button></div><nav aria-label="文章章節"></nav></dialog>
 <div id="jp-notice" role="status"></div>
 

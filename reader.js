@@ -8,10 +8,32 @@ const launch=q('.wube-launch'),search=q('.wube-launch [data-open=search]');
 if(search)all('[data-open="jp-find"]').forEach(b=>{
  b.onclick=()=>{if(q('#jp-side').classList.contains('jp-open'))q('#jp-hide').click();search.click()};
 });
+// Ignore trailing/leading extension and ad modules when measuring the text itself.
+function readingBounds(root){
+ const content=[...root.children].filter(el=>!el.matches('.wube,.jp-related,.jp-ad,.jp-code-tools,[hidden]')&&el.getClientRects().length);
+ if(!content.length)return root.getBoundingClientRect();
+ const top=content[0].getBoundingClientRect().top,bottom=content[content.length-1].getBoundingClientRect().bottom;
+ return {top,height:Math.max(1,bottom-top)};
+}
+const historyKey='wube-history-v1';
+const history=()=>{try{const rows=JSON.parse(localStorage.getItem(historyKey)||'[]');return Array.isArray(rows)?rows.filter(x=>x&&typeof x.title==='string'):[]}catch{return []}};
+const cfg=window.WUBE,post=cfg?.post;
+const resume=q('.jp-home-resume');
+if(resume&&cfg?.history){
+ const old=history().filter(x=>Number.isFinite(x.percent)&&x.percent>=10&&x.percent<95).sort((a,b)=>(b.when||0)-(a.when||0)).find(x=>{
+  try{const u=new URL(x.url,location.href);return u.origin===location.origin&&['https:','http:'].includes(u.protocol)}catch{return false}
+ });
+ if(old){
+  const text=make('div',''),title=make('strong','繼續閱讀'),name=make('span',old.title),detail=make('small','上次讀到 '+old.percent+'%'+(old.chapter?' · '+old.chapter:''));
+  text.append(title,name,detail);
+  const a=make('a','繼續閱讀 →'),url=new URL(old.url,location.href);url.hash='';url.searchParams.set('jp_resume','1');a.href=url.href;
+  resume.append(text,a);resume.hidden=false;
+ }
+}
 const bar=q('.jp-bar'),root=q('.jp-body');
-if(!bar||!root)return;
+if(!bar||!root||root.querySelector('.post-password-form'))return;
 const panel=q('.jp-controls'),more=q('[aria-expanded]',bar);
-if(!panel)return;
+if(panel&&!bar.hidden){
 const close=()=>{panel.hidden=true;more.setAttribute('aria-expanded','false')};
 const toggle=()=>{panel.hidden=!panel.hidden;more.setAttribute('aria-expanded',String(!panel.hidden))};
 more.textContent='更多';more.onclick=toggle;
@@ -21,15 +43,17 @@ sizes.append(q('#jp-minus'),q('#jp-size'),q('#jp-plus'));
 panel.prepend(sizes);
 const toc=q('#jp-list');
 if(toc&&!toc.hidden)bar.prepend(btn('目錄',()=>{close();toc.click()}));
-bar.insertBefore(btn('字級',()=>{if(panel.hidden)toggle();q('#jp-plus').focus()}),q('#jp-play'));
+const font=btn('字級',()=>{if(panel.hidden)toggle();q('#jp-plus').focus()});font.className='jp-dock-secondary';bar.insertBefore(font,q('#jp-play'));
 const save=q('[data-save]',root);
 if(save){
  const b=btn('收藏',()=>save.click());
  const sync=()=>b.textContent=save.getAttribute('aria-pressed')==='true'?'已收藏':'收藏';
- new MutationObserver(sync).observe(save,{attributes:true,attributeFilter:['aria-pressed']});sync();bar.insertBefore(b,more);
+ const extra=btn('收藏',()=>save.click());extra.className='jp-mobile-extra';b.className='jp-dock-secondary';
+ new MutationObserver(()=>{sync();extra.textContent=b.textContent}).observe(save,{attributes:true,attributeFilter:['aria-pressed']});sync();extra.textContent=b.textContent;
+ bar.insertBefore(b,more);panel.append(extra);
 }
 const stop=q('#jp-stop');
-stop.textContent='停止';stop.onclick=(fn=>()=>{fn();close()})(stop.onclick);
+stop.textContent='停止';if(stop.onclick)stop.onclick=(fn=>()=>{fn();close()})(stop.onclick);
 panel.append(q('a',bar));
 if(q('#jp-here'))q('#jp-here').insertAdjacentHTML('beforebegin','<strong>朗讀設定</strong>');
 const speed=q('#jp-rate');if(speed)for(const op of speed.options){const v=op.value;op.value=v;op.textContent=v+' 倍速'}
@@ -43,12 +67,27 @@ const card=q('[data-wube-card]');
 if(card)panel.append(btn('明信片',()=>{close();card.scrollIntoView({block:'center'})}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('click',e=>{if(!bar.contains(e.target))close()});
-let y=scrollY;
-addEventListener('scroll',()=>{
- if(Math.abs(y-scrollY)<10)return;
- bar.classList.toggle('jp-down',scrollY>y&&scrollY>180&&panel.hidden&&q('#jp-stop').hidden&&!bar.matches(':focus-within')&&scrollY+innerHeight<document.documentElement.scrollHeight-40);y=scrollY;
-},{passive:true});
-bar.onfocusin=()=>bar.classList.remove('jp-down');
+// A compact dock remains discoverable instead of disappearing on down-scroll.
+const slot=bar.closest('.jp-dock-slot');
+const expand=btn('閱讀工具 ↑',()=>{bar.classList.remove('jp-compact');expand.hidden=true;more.focus()});
+expand.className='jp-dock-expand';expand.hidden=true;bar.append(expand);
+const auto=document.body.classList.contains('jp-dock-auto');
+function compact(value){
+ bar.classList.toggle('jp-compact',value);expand.hidden=!value;
+}
+let y=scrollY,frame=false;
+function updateDock(){
+ frame=false;const delta=scrollY-y,stop=q('#jp-stop'),focused=bar.matches(':focus-within')&&document.activeElement?.matches(':focus-visible');
+ const inline=slot&&slot.getBoundingClientRect().top<=innerHeight-90;
+ bar.classList.toggle('jp-dock-inline',!!inline);
+ if(!auto||inline||!stop.hidden||!panel.hidden){compact(false)}
+ else if(Math.abs(delta)>=10&&!focused){compact(delta>0&&scrollY>180)}
+ if(Math.abs(delta)>=10)y=scrollY;
+}
+function dockFrame(){if(!frame){frame=true;requestAnimationFrame(updateDock)}}
+addEventListener('scroll',dockFrame,{passive:true});addEventListener('resize',dockFrame);
+new MutationObserver(dockFrame).observe(q('#jp-stop'),{attributes:true,attributeFilter:['hidden']});
+updateDock();
 function choice(name,key,values,apply){
  const l=make('label',name+' '),s=make('select','');
  values.forEach(v=>s.add(new Option(v,v)));s.value=values.includes(get(key))?get(key):values[0];
@@ -63,16 +102,16 @@ const fields=[
  choice('紙色','cream',['原色','米色'],v=>document.body.classList.toggle('jp-cream',v==='米色'))
 ];
 panel.append(btn('重設版面',()=>{fields.forEach(s=>{s.selectedIndex=0;s.onchange()});q('#jp-size').click()}));
-const cfg=window.WUBE,post=cfg?.post;
+}
 if(post&&cfg.history){
- const key='wube-history-v1',list=()=>{try{return JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x?.id)}catch{return []}};
+ const key=historyKey,list=()=>history().filter(x=>x?.id);
  const old=list().find(x=>x.id===post.id);
- const blocks=all('h2,h3,p,li,figure',root).filter(x=>!x.closest('.wube,.jp-ad,nav,form'));
+ const blocks=all('h2,h3,p,li,figure',root).filter(x=>!x.closest('.wube,.jp-related,.jp-ad,nav,form,[hidden]'));
  let timer,dirty=false;
  const capture=()=>{
  if(!dirty)return;
  const a=list(),v=a.find(x=>x.id===post.id);if(!v)return;
- const rect=root.getBoundingClientRect();
+ const rect=readingBounds(root);
  v.percent=Math.max(0,Math.min(100,Math.round(100*(innerHeight-rect.top)/Math.max(1,rect.height))));
  v.block=Math.max(0,blocks.findIndex(b=>b.getBoundingClientRect().bottom>120));
  v.chapter=blocks.slice(0,v.block+1).reverse().find(b=>b.matches('h2,h3'))?.textContent.slice(0,80)||'';
@@ -82,26 +121,57 @@ if(post&&cfg.history){
  addEventListener('scroll',()=>{dirty=true;clearTimeout(timer);timer=setTimeout(capture,450)},{passive:true});
  addEventListener('pagehide',capture);
  if(old?.percent>=10&&old.percent<95&&!location.hash){
- const note=make('div','上次讀到 '+(old.chapter||'本文')+' · '+old.percent+'% ');note.className='jp-bio';
- note.append(btn('繼續閱讀',()=>{note.remove();const target=old.modified===post.modified&&blocks[old.block]||blocks.find(b=>b.textContent===old.chapter);if(target)target.scrollIntoView({block:'center'});else scrollBy(0,root.getBoundingClientRect().top+root.offsetHeight*old.percent/100-innerHeight)}),btn('從頭開始',()=>note.remove()));
- root.before(note);
+ const note=make('div','上次讀到 '+(old.chapter||'本文')+' · '+old.percent+'% ');note.className='jp-bio jp-resume-note';
+ const go=()=>{
+  note.remove();
+  const target=old.modified===post.modified&&blocks[old.block]||blocks.find(b=>b.textContent===old.chapter);
+  if(target)target.scrollIntoView({block:'center',behavior:'instant'});
+  else scrollBy(0,readingBounds(root).top+readingBounds(root).height*old.percent/100-innerHeight);
+ };
+ note.append(btn('繼續閱讀',go),btn('從頭開始',()=>note.remove()));root.before(note);
+ const url=new URL(location.href);
+ if(url.searchParams.get('jp_resume')==='1'){
+  url.searchParams.delete('jp_resume');
+  try{window.history.replaceState(window.history.state,'',url)}catch{}
+  // Restore only when the visitor explicitly used the homepage resume link.
+  if(document.readyState==='complete')requestAnimationFrame(go);
+  else addEventListener('load',go,{once:true});
+ }
  }
 }
-const photos=all('figure img',root).filter(x=>!x.closest('a,button,.wube,.jp-ad,.wp-lightbox-container,.wp-block-site-logo')&&!x.closest('figure')?.querySelector('.lightbox-trigger'));
+// Code-copy is progressive enhancement, leaving Gutenberg markup and selections intact.
+all('pre',root).filter(pre=>!pre.closest('.wube,.jp-ad,.jp-related')).forEach(pre=>{
+ const holder=make('div','');holder.className='jp-code-tools';
+ const copy=btn('複製程式碼',async()=>{
+  const value=(pre.querySelector('code')||pre).textContent;
+  try{await navigator.clipboard.writeText(value);copy.textContent='已複製';setTimeout(()=>copy.textContent='複製程式碼',1800)}
+  catch{prompt('複製程式碼',value)}
+ });
+ holder.append(copy);pre.before(holder);
+});
+const cover=q('.jp-read > .jp-cover');
+const photos=[...(cover?[cover]:[]),...all('figure img',root)].filter(x=>!x.closest('a,button,.wube,.jp-ad,.jp-related,.wp-lightbox-container,.wp-block-site-logo,[data-wp-interactive]')&&!x.closest('figure')?.querySelector('.lightbox-trigger'));
 if(!photos.length)return;
-const d=make('dialog','');d.className='jp-gallery';document.body.append(d);
-const pic=make('img',''),caption=make('p','');let i=0;
+const d=make('dialog','');d.className='jp-gallery';d.setAttribute('aria-label','文章圖片');document.body.append(d);
+const pic=make('img',''),caption=make('p','');caption.setAttribute('aria-live','polite');let i=0,trigger=null;
+const prev=btn('上一張',()=>open(i-1)),next=btn('下一張',()=>open(i+1)),dismiss=btn('關閉 ×',()=>d.close());
+prev.disabled=next.disabled=photos.length===1;
 function open(n){
  i=(n+photos.length)%photos.length;const photo=photos[i];
  pic.src=photo.currentSrc||photo.src;pic.alt=photo.alt;
- caption.textContent=(i+1)+' / '+photos.length+'　'+(photo.closest('figure').querySelector('figcaption')?.textContent||photo.alt);
- if(!d.open)d.showModal();
+ caption.textContent=(i+1)+' / '+photos.length+'　'+(photo.closest('figure')?.querySelector('figcaption')?.textContent||photo.alt||'');
+ if(!d.open){trigger=photo;d.showModal();dismiss.focus();}
 }
-d.append(btn('上一張',()=>open(i-1)),btn('下一張',()=>open(i+1)),btn('關閉',()=>d.close()),pic,caption);
-d.onkeydown=e=>{if(e.key==='ArrowLeft')open(i-1);if(e.key==='ArrowRight')open(i+1)};
-let start;
+const galleryTools=make('div','');galleryTools.className='jp-gallery-tools';galleryTools.append(prev,next,dismiss);
+d.append(galleryTools,pic,caption);
+d.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();open(i+(e.key==='ArrowLeft'?-1:1))}};
+d.addEventListener('close',()=>trigger?.focus());
+d.addEventListener('click',e=>{if(e.target===d){const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close()}});
+let start=null;
 d.ontouchstart=e=>start=e.touches.length===1?e.touches[0].clientX:null;
-d.ontouchend=e=>{if(start==null)return;let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>70)open(i-Math.sign(dx));start=null};
+d.ontouchmove=e=>{if(e.touches.length>1)start=null};
+d.ontouchcancel=()=>start=null;
+d.ontouchend=e=>{if(start==null||e.touches.length)return;let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>70&&photos.length>1)open(i-Math.sign(dx));start=null};
 photos.forEach((x,n)=>{x.tabIndex=0;x.setAttribute('role','button');x.setAttribute('aria-label','放大圖片 '+x.alt);x.onclick=()=>open(n);x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(n)}}});
 })();
 (()=>{
