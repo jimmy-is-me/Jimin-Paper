@@ -5,7 +5,7 @@
 <?php $home=esc_url(home_url('/')); ?>
 <div id="jp-start"></div><div id="jp-shade" hidden></div>
 <aside id="jp-side" aria-label="筆記導覽">
-<div class="jp-row"><a class="jp-brand" href="<?php echo $home; ?>"><?php if(!jp_image(get_theme_mod('jp_logo'))): ?><b>J<span>.</span></b><?php endif; ?><?php bloginfo('name'); ?></a><button class="jp-mobile" id="jp-hide" aria-label="關閉選單"><?php jmp_icon('close'); ?></button></div>
+<div class="jp-row"><a class="jp-brand" href="<?php echo $home; ?>"><?php if(!jp_image(get_theme_mod('jp_logo'))): ?><b><?php jmp_icon('book'); ?></b><?php endif; ?><span class="jp-brand-title"><?php bloginfo('name'); ?></span></a><button class="jp-mobile" id="jp-hide" aria-label="關閉選單"><?php jmp_icon('close'); ?></button></div>
 <div class="paper-scroll"><nav aria-label="主要選單">
 <button data-open="jp-find"><?php jmp_icon('search'); ?>搜尋筆記<kbd>Ctrl K</kbd></button>
 <a <?php if(is_home()) echo 'aria-current="page"'; ?> href="<?php echo $home; ?>"><?php jmp_icon('book'); ?>所有筆記<small><?php echo (int)wp_count_posts('post')->publish; ?></small></a>
@@ -14,16 +14,13 @@
 <a <?php if(is_category($c->term_id)) echo 'aria-current="page"'; ?> href="<?php echo esc_url(get_category_link($c)); ?>"><?php jp_cat_icon($c); echo esc_html(jmp_name($c)); ?><small><?php echo (int)$c->count; ?></small></a>
 <?php endforeach; if(has_nav_menu('journal')) wp_nav_menu(['theme_location'=>'journal','container'=>false,'depth'=>1]); ?>
 </nav>
+<?php $sidebar_ad=jp_ad_html('sidebar'); if($sidebar_ad!==''||is_active_sidebar('paper-tools')): ?>
 <div class="paper-widgets">
-<?php jp_ad("sidebar"); ?>
-<?php if(!dynamic_sidebar('paper-tools')): ?>
-<section class="paper-widget">
-<small>合作推薦 · 分潤連結</small>
-<a class="paper-ad" href="https://coupa.ng/crWk88" rel="sponsored nofollow noopener" target="_blank">逛逛酷澎 <span>↗</span></a>
-</section>
+<?php echo $sidebar_ad; dynamic_sidebar('paper-tools'); ?>
+</div>
 <?php endif; ?>
-</div></div>
-<button class="jp-user" data-open="jp-about"><?php if(!jp_image(get_theme_mod('jp_avatar'))): ?><i>J</i><?php endif; ?><span><?php echo esc_html(jp_brand('name')); ?><small>關於我</small></span><span>↗</span></button>
+</div>
+<button class="jp-user" data-open="jp-about"><?php if(!jp_image(get_theme_mod('jp_avatar'))): ?><i><?php jmp_icon('user'); ?></i><?php endif; ?><span><?php echo esc_html(jp_brand('name')); ?><small><?php echo esc_html(jp_has_author_identity()?'關於我':'關於本站'); ?></small></span><span>↗</span></button>
 </aside>
 <div class="jp-work">
 <header class="jp-head jp-row">
@@ -36,7 +33,7 @@
 </div><div id="jp-progress"></div></header>
 <dialog id="jp-find" aria-labelledby="searchtitle"><div class="jp-row"><strong id="searchtitle">搜尋筆記</strong><button data-close aria-label="關閉搜尋"><?php jmp_icon('close'); ?></button></div>
 <?php get_search_form(); ?><small>只搜尋文章　·　Enter 搜尋，Esc 關閉</small></dialog>
-<dialog id="jp-about"><div class="jp-row"><strong><?php echo esc_html(jp_brand('name')); ?></strong><button data-close aria-label="關閉"><?php jmp_icon('close'); ?></button></div><p><?php echo nl2br(esc_html(jp_brand('about'))); ?></p></dialog>
+<dialog id="jp-about"><div class="jp-row"><strong><?php echo esc_html(jp_brand('name')); ?></strong><button data-close aria-label="關閉"><?php jmp_icon('close'); ?></button></div><?php if(jp_brand('about')!==''): ?><p><?php echo nl2br(esc_html(jp_brand('about'))); ?></p><?php endif; ?></dialog>
 <dialog id="jp-toc" aria-labelledby="jp-toc-title"><div class="jp-row"><strong id="jp-toc-title">文章目錄</strong><button data-close aria-label="關閉目錄"><?php jmp_icon('close'); ?></button></div><nav aria-label="文章章節"></nav></dialog>
 <div id="jp-notice" role="status"></div>
 

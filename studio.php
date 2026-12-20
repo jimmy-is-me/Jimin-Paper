@@ -1,8 +1,13 @@
 <?php
 defined('ABSPATH')||exit;
 function jp_brand($k){
- $defaults=['name'=>'Jimmy Wu','tag'=>'個人手記','about'=>'這裡是我的個人筆記本。寫旅行，也寫心情，偶爾拆解一個讓我好奇的問題，介紹自己喜歡的工具。'];
- return get_option('jp_identity',[])[$k]??$defaults[$k];
+ $defaults=['name'=>(string)get_option('blogname',''),'tag'=>'所有筆記','about'=>(string)get_option('blogdescription',''),'credit'=>0];
+ $saved=get_option('jp_identity',[]);
+ return (is_array($saved)?($saved[$k]??null):null)??($defaults[$k]??'');
+}
+function jp_has_author_identity(){
+ $saved=get_option('jp_identity',[]);
+ return (is_array($saved)&&(!empty($saved['name'])||!empty($saved['about'])))||get_theme_mod('jp_avatar');
 }
 function jp_image($id,$size=36){
  if(!$id)return false;
@@ -20,12 +25,12 @@ add_action('admin_enqueue_scripts',function($hook){
  if($hook!=='appearance_page_jp-paper')return;
  wp_enqueue_media();
  if(jp_experience_enabled()&&jp_tab()==='read')JP_Experience::admin_assets('settings_page_wu-blog-experience');
- wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.2');
- wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.2',true);
+ wp_enqueue_style('jp-studio',get_template_directory_uri().'/studio.css',[],'2.4.3');
+ wp_enqueue_script('jp-studio',get_template_directory_uri().'/studio.js',['jquery'],'2.4.3',true);
 });
 function jp_studio(){
  $tab=jp_tab();
- echo '<div class="wrap" id="jp-studio"><header><small>WUMETAX　 /　 PAPER 2.4.2</small><h1>Jimin Paper</h1><a href="'.esc_url(home_url('/')).'" target="_blank">查看網站 ↗</a></header><nav>';
+ echo '<div class="wrap" id="jp-studio"><header><small>WUMETAX　 /　 PAPER 2.4.3</small><h1>Jimin Paper</h1><a href="'.esc_url(home_url('/')).'" target="_blank">查看網站 ↗</a></header><nav>';
  foreach(['brand'=>'網站與關於我','icons'=>'分類圖示','read'=>'閱讀與探索','display'=>'文章外觀與動畫','widgets'=>'側欄小工具','ads'=>'廣告與版位','extensions'=>'擴充管理'] as $k=>$v)
  echo '<a '.($tab===$k?'aria-current="page"':'').' href="'.esc_url(jp_url($k)).'">'.$v.'</a>';
  echo '</nav>';settings_errors();
@@ -34,7 +39,7 @@ function jp_studio(){
  elseif($tab==='extensions')jp_extensions();
  elseif($tab==='display')jp_display_panel();
  elseif($tab==='widgets'){
- echo '<section class="card"><h2>側欄與頁尾</h2><p>桌機與手機共用 paper-tools。從下方開啟 WordPress 編輯器，將酷澎小工具放入側欄；建議使用響應式寬度。固定寬度的 iframe 會自動縮放。</p><a class="button" href="'.esc_url(admin_url('widgets.php')).'">編輯小工具 ↗</a></section>';
+ echo '<section class="card"><h2>側欄與頁尾</h2><p>桌機與手機共用 paper-tools。從下方開啟 WordPress 編輯器，依需求加入自訂 HTML、聯盟行銷或其他小工具；未設定時不顯示推廣內容。建議使用響應式寬度。固定寬度的 iframe 會自動縮放。</p><a class="button" href="'.esc_url(admin_url('widgets.php')).'">編輯小工具 ↗</a></section>';
  }elseif($tab==='read'){
  if(jp_experience_enabled())JP_Experience::admin();
  else echo '<p>請先在擴充管理啟用內建 Blog Experience。若使用獨立版，請由該外掛管理。</p>';
@@ -52,10 +57,10 @@ function jp_studio(){
  }
  echo '</div>';
  }else{
- echo '<section class="card"><h2>網站識別</h2><p>網站標題和網站圖示會同步修改 WordPress 全站設定。</p>';
+ echo '<section class="card"><h2>網站識別</h2><p>網站標題和網站圖示會同步修改 WordPress 全站設定。未設定關於我時，沿用網站名稱與網站說明。</p>';
  foreach(['title'=>'網站標題','tag'=>'桌面頁首短標題','name'=>'關於我顯示名稱'] as $k=>$v)
  echo '<label>'.$v.'<input required type="text" name="'.$k.'" value="'.esc_attr($k==='title'?get_option('blogname'):jp_brand($k)).'"></label>';
- echo '<label>關於我 · 點擊側欄作者時顯示<textarea name="about" rows="5">'.esc_textarea(jp_brand('about')).'</textarea></label></section><section class="card"><h2>網站圖片</h2><p>建議使用正方形圖片，未指定時沿用原本字母圖示。</p>';
+ echo '<label>關於我 · 點擊側欄作者時顯示<textarea name="about" rows="5">'.esc_textarea(jp_brand('about')).'</textarea></label><label><input type="checkbox" name="credit" value="1"'.checked(jp_brand('credit'),1,false).'> 在頁尾顯示 Powered by Wumetax（預設關閉）</label></section><section class="card"><h2>網站圖片</h2><p>建議使用正方形圖片，未指定時使用通用圖示。</p>';
  foreach(['logo'=>'側欄 Logo','site_icon'=>'Favicon · 建議 512 × 512','avatar'=>'關於我頭像'] as $k=>$v){
  echo '<h3>'.$v.'</h3>';jp_picker($k,$k==='site_icon'?get_option($k):get_theme_mod('jp_'.$k));
  }
@@ -83,7 +88,7 @@ add_action('admin_post_jp_identity',function(){
  }else{
  $title=sanitize_text_field($p['title']??'');if(!$title)wp_die('請填入網站標題');
  update_option('blogname',$title);
- update_option('jp_identity',['name'=>sanitize_text_field($p['name']),'tag'=>sanitize_text_field($p['tag']),'about'=>sanitize_textarea_field($p['about'])]);
+ update_option('jp_identity',['name'=>sanitize_text_field($p['name']),'tag'=>sanitize_text_field($p['tag']),'about'=>sanitize_textarea_field($p['about']??''),'credit'=>isset($p['credit'])&&$p['credit']==='1'?1:0]);
  foreach(['logo','avatar'] as $k)if(isset($p[$k]))set_theme_mod('jp_'.$k,jp_checked_image($p[$k]));
  if(isset($p['site_icon']))update_option('site_icon',jp_checked_image($p['site_icon']));
  }

@@ -19,7 +19,7 @@
 $selected=(int)get_query_var('cat');
 $old=isset($_GET['oldest']) && $_GET['oldest']==='1'; ?>
 <div class="jp-top">
-<div><small class="jp-kicker">JIMMY’S NOTEBOOK</small>
+<div>
 <h1><?php if(is_404()) echo '找不到這一頁'; elseif(is_search()) echo get_search_query()?'搜尋「'.esc_html(get_search_query(false)).'」':'搜尋結果'; elseif(is_category()) echo esc_html(jmp_name(get_queried_object())); elseif(is_archive()) the_archive_title(); else echo '所有筆記'; ?></h1></div>
 <?php if(is_home()||is_category()||is_search()): ?>
 <nav class="paper-order" aria-label="文章排序">

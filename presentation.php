@@ -55,7 +55,7 @@ add_filter('body_class',function($classes){
  return $classes;
 });
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_style('jp-presentation',get_theme_file_uri('presentation.css'),['jimin-paper'],'2.4.2');
+ wp_enqueue_style('jp-presentation',get_theme_file_uri('presentation.css'),['jimin-paper'],'2.4.3');
  $config=['motion'=>(bool)jp_display('motion'),'tocH3'=>(bool)jp_display('toc_h3')];
  wp_add_inline_script('jimin-paper','window.JPDisplay='.wp_json_encode($config,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).';','before');
 },100);

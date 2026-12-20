@@ -6,8 +6,8 @@ add_action('after_setup_theme',function(){
  register_nav_menu('journal','側邊選單');
 });
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.4.2');
- wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.4.2',true);
+ wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.4.3');
+ wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.4.3',true);
  if(is_singular() && comments_open() && get_option('thread_comments')) wp_enqueue_script('comment-reply');
 });
 add_action('pre_get_posts',function($q){
@@ -36,6 +36,7 @@ function jmp_meta(){
 }
 function jmp_icon($key){
  $paths=[
+ 'user'=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2',
  'book'=>'M12 6Q8 2 2 4v15q6-2 10 1 4-3 10-1V4q-6-2-10 2v14',
  'search'=>'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
  'menu'=>'M3 6h18M3 12h18M3 18h18',
@@ -56,9 +57,9 @@ function jmp_icon($key){
 
 add_action('widgets_init',function(){
  register_sidebar([
-  'name'=>'桌機側欄小工具',
+  'name'=>'側欄小工具',
   'id'=>'paper-tools',
-  'description'=>'顯示於主要選單下方。可加入自訂 HTML、圖片或分潤連結，加入後取代預設分潤卡片。',
+  'description'=>'顯示於主要選單下方，桌機與手機共用。可加入自訂 HTML、圖片或分潤連結；未設定時不顯示。',
   'before_widget'=>'<section class="paper-widget">',
   'after_widget'=>'</section>',
   'before_title'=>'<h3>', 'after_title'=>'</h3>'

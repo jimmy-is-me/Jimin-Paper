@@ -1,4 +1,4 @@
-/* Paper 2.4.2 — article lists and reading controls */
+/* Paper 2.4.3 — article lists and reading controls */
 #jp-side nav a[aria-current],.jp-meta a{background:var(--tint);color:var(--ink)}
 .jp-more,.jp-kicker,[data-paper=dark] :is(.jp-more,.jp-kicker){color:var(--ink)}
 .paper-cats i{display:none}
@@ -148,3 +148,10 @@ body.jp-no-motion :is(.jp-entry:hover,.jp-entry:hover .jp-photo img,.jp-entry:ho
  :is(.jp-entry,.jp-entry *,.jp-related-card,.jp-related-card *,.jp-bar,.jp-bar *,.jp-gallery,#jp-toc){transition:none!important;animation:none!important}
  :is(.jp-entry:hover,.jp-entry:hover .jp-photo img,.jp-entry:hover .jp-more span,.jp-related-card:hover,.jp-related-card:hover img,.jp-related-card:hover .jp-related-arrow){transform:none!important}
 }
+
+/* Neutral, customer-safe identity defaults and no empty advertising section. */
+.paper-widgets:not(:has(> :not([hidden]))){display:none}
+.jp-brand{min-width:0;flex:1;text-decoration:none!important}
+.jp-brand b,.jp-user i{flex:none;display:grid;place-items:center}
+.jp-brand-title{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.jp-user>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
