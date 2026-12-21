@@ -1,0 +1,43 @@
+/* Jimin Paper 2.5: site appearance, timeline and footer */
+:root{--jp-radius:14px;--jp-content-width:980px;--jp-reader-width:720px;--jp-reading-size:18px;--jp-accent:var(--ink);--jp-accent-fg:var(--card)}
+:root[data-paper=dark]{--jp-accent:#ebebeb;--jp-accent-fg:#191919}
+body.jp-font-huninn,body.jp-font-huninn.wube-site-font{--ui:"WU Huninn",system-ui,sans-serif;--ser:var(--ui);--wube-site-family:var(--ui)}
+body.jp-font-system,body.jp-font-system.wube-site-font{--ui:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;--ser:var(--ui);--wube-site-family:var(--ui)}
+body.jp-font-serif,body.jp-font-serif.wube-site-font{--ui:Georgia,"Noto Serif TC","Songti TC","PMingLiU",serif;--ser:var(--ui);--wube-site-family:var(--ui)}
+#notes,#jp-foot{width:min(88%,var(--jp-content-width));max-width:var(--jp-content-width)}
+@media(max-width:960px){#notes,#jp-foot{width:90%}}
+.jp-read{max-width:var(--jp-reader-width)}
+.jp-body{font-size:var(--jp-reading-size)}
+.jp-body pre,.jp-body code{font-family:ui-monospace,monospace}
+.jp-entries .jp-entry,.jp-empty,.jp-series,.jp-related,.jp-home-resume,.jp-bio{border-radius:var(--jp-radius)}
+.jp-entry .jp-photo,.jp-related-card,.jp-cover,.jp-related-photo img{border-radius:calc(var(--jp-radius)*.72)}
+#jp-progress{background:var(--jp-accent)}
+#jp-side nav a[aria-current],.paper-cats a[aria-current],.jp-bar #jp-play{background:var(--jp-accent);color:var(--jp-accent-fg)}
+#jp-side nav a[aria-current] small{color:inherit}
+#jp-toc a[aria-current=location]{border-left-color:var(--jp-accent)}
+body.jp-style-editorial .jp-entry h2{font-weight:700;letter-spacing:-.035em}
+body.jp-style-editorial .jp-layout-mixed .jp-featured-entry h2{font-size:clamp(25px,3vw,36px)}
+body.jp-style-minimal .jp-entry{box-shadow:none}
+body.jp-style-minimal .jp-entry:hover{box-shadow:none;border-color:var(--muted)}
+body.jp-style-gallery :is(.jp-layout-cards,.jp-layout-mixed) .jp-photo img{aspect-ratio:4/3}
+body.jp-style-knowledge .jp-entries .jp-entry{gap:12px;padding:16px}
+body.jp-style-warm .jp-entry,.jp-style-warm .jp-series{box-shadow:0 5px 16px #00000006}
+.jp-timeline-intro{color:var(--muted);margin:8px 0 0;font-size:15px}
+.jp-timeline-back{font-size:14px;font-weight:700}
+.jp-timeline{border:1px solid var(--line);border-radius:var(--jp-radius);background:var(--card);padding:clamp(16px,3vw,32px)}
+.jp-timeline-month+ .jp-timeline-month{margin-top:32px}
+.jp-timeline-month h2{font-size:20px;line-height:1.4;margin:0 0 16px}
+.jp-timeline-month ol{list-style:none;margin:0 0 0 8px;padding:0 0 0 18px;border-left:1px solid var(--line)}
+.jp-timeline-entry{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) 20px;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.jp-timeline-entry:last-child{border-bottom:0}
+.jp-timeline-entry:before{content:"";position:absolute;left:-23px;top:22px;width:9px;height:9px;border-radius:50%;background:var(--jp-accent);border:2px solid var(--card)}
+.jp-timeline-entry time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.8}
+.jp-timeline-entry a{font-weight:700;line-height:1.5;font-size:16px}
+.jp-timeline-entry small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.jp-timeline-entry>span{color:var(--muted)}
+#jp-foot{gap:15px;align-items:center}
+.jp-footer-nav{flex:1 0 100%;order:5}
+.jp-footer-menu{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:10px 20px;list-style:none;padding:10px 0 0;margin:0;border-top:1px solid var(--line)}
+.jp-footer-menu a{display:inline-block;padding:5px 0}
+.jp-footer-menu a:hover{text-decoration:underline}
+@media(max-width:759px){.jp-timeline-entry{grid-template-columns:44px minmax(0,1fr) 14px;gap:8px}.jp-timeline-entry a{font-size:15px}.jp-footer-menu{justify-content:center}.jp-timeline-back{font-size:13px}}

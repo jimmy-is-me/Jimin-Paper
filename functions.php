@@ -3,11 +3,11 @@ defined('ABSPATH') || exit;
 add_action('after_setup_theme',function(){
  foreach(['title-tag','post-thumbnails','automatic-feed-links','responsive-embeds','align-wide','wp-block-styles'] as $feature) add_theme_support($feature);
  add_theme_support('html5',['search-form','comment-form','comment-list','gallery','caption','style','script']);
- register_nav_menu('journal','側邊選單');
+ register_nav_menus(['journal'=>'側邊選單','jp-footer'=>'頁尾選單']);
 });
 add_action('wp_enqueue_scripts',function(){
- wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.4.3');
- wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.4.3',true);
+ wp_enqueue_style('jimin-paper',get_stylesheet_uri(),[],'2.5.0');
+ wp_enqueue_script('jimin-paper',get_theme_file_uri('paper.js'),[],'2.5.0',true);
  if(is_singular() && comments_open() && get_option('thread_comments')) wp_enqueue_script('comment-reply');
 });
 add_action('pre_get_posts',function($q){
@@ -36,6 +36,7 @@ function jmp_meta(){
 }
 function jmp_icon($key){
  $paths=[
+ 'timeline'=>'M5 3v18M5 6h3M5 12h3M5 18h3M11 6h10M11 12h10M11 18h10',
  'user'=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-2a8 8 0 0 1 16 0v2',
  'book'=>'M12 6Q8 2 2 4v15q6-2 10 1 4-3 10-1V4q-6-2-10 2v14',
  'search'=>'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
@@ -77,6 +78,9 @@ function paper_filter_url($category,$old){
 }
 
 require_once __DIR__.'/presentation.php';
+require_once __DIR__.'/appearance.php';
+require_once __DIR__.'/timeline.php';
+require_once __DIR__.'/setup.php';
 require_once __DIR__.'/manager.php';
 require_once __DIR__.'/journal.php';
 require_once __DIR__.'/ads.php';

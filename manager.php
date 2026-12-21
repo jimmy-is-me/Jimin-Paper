@@ -9,7 +9,14 @@ add_filter('body_class',function($classes){
  return $classes;
 });
 add_action('admin_menu',function(){
- add_theme_page('Jimin Paper','Jimin Paper','manage_options','jp-paper','jp_studio');
+ add_menu_page('Jimin Paper','Jimin Paper','manage_options','jp-paper','jp_studio','dashicons-book-alt',3);
+});
+// Preserve saved bookmarks to the settings page from the previous theme versions.
+add_action('admin_init',function(){
+ global $pagenow;
+ if($pagenow==='themes.php'&&($_GET['page']??'')==='jp-paper'&&current_user_can('manage_options')){
+  wp_safe_redirect(jp_url(jp_tab()));exit;
+ }
 });
 function jp_extensions(){
   echo '<div class="wrap"><h1>Jimin Paper · 擴充管理</h1><p>內建 jf open 粉圓 2.1，擴充隨佈景主題更新。</p><div class="card"><h2>WU Blog Experience</h2><p>文章探索、標籤雲、閱讀收藏、搜尋及歷史紀錄。切換主題時保留設定。</p>';

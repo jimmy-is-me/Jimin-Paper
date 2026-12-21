@@ -1,6 +1,6 @@
 <?php get_header(); ?>
 <main id="notes">
-<?php if(is_singular() && have_posts()): the_post(); ?>
+<?php if(jp_is_timeline()): jp_timeline_render(); elseif(is_singular() && have_posts()): the_post(); ?>
 <article class="jp-read">
 <h1><?php the_title(); ?></h1>
 <?php if(is_single()){jmp_meta();if(!post_password_required()&&get_the_modified_date('Y-m-d')!==get_the_date('Y-m-d')) echo '<small class="jp-modified">最後更新 '.esc_html(get_the_modified_date('Y.m.d')).'</small>';} jp_ad("start"); ?>

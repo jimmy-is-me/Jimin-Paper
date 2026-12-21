@@ -98,7 +98,7 @@ function choice(name,key,values,apply){
 const fields=[
  choice('行距','line',['1.9','1.6','2.2'],v=>root.style.lineHeight=v),
  choice('字距','spacing',['0.014em','0.06em','0.12em'],v=>root.style.letterSpacing=v),
- choice('寬度','width',['720px','640px','860px'],v=>q('.jp-read').style.maxWidth=v),
+ choice('寬度','width',['網站預設','720px','640px','860px'],v=>q('.jp-read').style.maxWidth=v==='網站預設'?'':v),
  choice('紙色','cream',['原色','米色'],v=>document.body.classList.toggle('jp-cream',v==='米色'))
 ];
 panel.append(btn('重設版面',()=>{fields.forEach(s=>{s.selectedIndex=0;s.onchange()});q('#jp-size').click()}));

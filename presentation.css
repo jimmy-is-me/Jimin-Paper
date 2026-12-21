@@ -1,4 +1,4 @@
-/* Paper 2.4.3 — article lists and reading controls */
+/* Paper 2.5.0 — article lists and reading controls */
 #jp-side nav a[aria-current],.jp-meta a{background:var(--tint);color:var(--ink)}
 .jp-more,.jp-kicker,[data-paper=dark] :is(.jp-more,.jp-kicker){color:var(--ink)}
 .paper-cats i{display:none}

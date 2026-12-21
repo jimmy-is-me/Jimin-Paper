@@ -8,7 +8,8 @@
 <div class="jp-row"><a class="jp-brand" href="<?php echo $home; ?>"><?php if(!jp_image(get_theme_mod('jp_logo'))): ?><b><?php jmp_icon('book'); ?></b><?php endif; ?><span class="jp-brand-title"><?php bloginfo('name'); ?></span></a><button class="jp-mobile" id="jp-hide" aria-label="關閉選單"><?php jmp_icon('close'); ?></button></div>
 <div class="paper-scroll"><nav aria-label="主要選單">
 <button data-open="jp-find"><?php jmp_icon('search'); ?>搜尋筆記<kbd>Ctrl K</kbd></button>
-<a <?php if(is_home()) echo 'aria-current="page"'; ?> href="<?php echo $home; ?>"><?php jmp_icon('book'); ?>所有筆記<small><?php echo (int)wp_count_posts('post')->publish; ?></small></a>
+<a <?php if(is_home()&&!jp_is_timeline()) echo 'aria-current="page"'; ?> href="<?php echo $home; ?>"><?php jmp_icon('book'); ?>所有筆記<small><?php echo (int)wp_count_posts('post')->publish; ?></small></a>
+<?php if(jp_appearance('timeline')): ?><a <?php if(jp_is_timeline())echo 'aria-current="page"'; ?> href="<?php echo esc_url(jp_timeline_url()); ?>"><?php jmp_icon('timeline'); ?>文章時間軸</a><?php endif; ?>
 <h2>筆記分類</h2>
 <?php foreach(jmp_terms() as $c): if($c->slug==='uncategorized' && !$c->count) continue; ?>
 <a <?php if(is_category($c->term_id)) echo 'aria-current="page"'; ?> href="<?php echo esc_url(get_category_link($c)); ?>"><?php jp_cat_icon($c); echo esc_html(jmp_name($c)); ?><small><?php echo (int)$c->count; ?></small></a>

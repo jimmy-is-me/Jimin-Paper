@@ -1,7 +1,10 @@
 (()=>{
 const q=s=>document.querySelector(s),all=s=>document.querySelectorAll(s),html=document.documentElement;
 function pref(k,v){try{if(v!==undefined)localStorage.setItem('paper-'+k,v);return localStorage.getItem('paper-'+k)}catch{return v}}
-html.dataset.paper=pref('mode')||'light';
+const defaultMode=window.JPDisplay?.mode||'light',systemMode=matchMedia('(prefers-color-scheme: dark)');
+const savedMode=()=>['light','dark'].includes(pref('mode'))?pref('mode'):null;
+const syncMode=()=>html.dataset.paper=savedMode()||(defaultMode==='auto'?(systemMode.matches?'dark':'light'):defaultMode);
+syncMode();systemMode.addEventListener?.('change',syncMode);
 q('#jp-mode').onclick=()=>html.dataset.paper=pref('mode',html.dataset.paper==='dark'?'light':'dark');
 const side=q('#jp-side'),menu=q('#jp-menu'),shade=q('#jp-shade'),mobile=matchMedia('(max-width:759px)');
 function drawer(open){
@@ -34,13 +37,14 @@ if(entries&&layout){
  layout.hidden=false;
 }
 const body=q('.jp-body');if(!body)return;
-let size=Number(pref('size'))||18;
-function adjust(n){
- size=Math.min(30,Math.max(16,n));pref('size',size);
+const defaultSize=Number(window.JPDisplay?.size)||18;
+let size=Number(pref('size'))||defaultSize;
+function adjust(n,save=true){
+ size=Math.min(30,Math.max(16,n));if(save)pref('size',size);
  body.style.fontSize=size+'px';q('#jp-size').textContent='字級 '+size+' px';
  q('#jp-minus').disabled=size<=16;q('#jp-plus').disabled=size>=30;
 }
-adjust(size);q('#jp-minus').onclick=()=>adjust(size-2);q('#jp-plus').onclick=()=>adjust(size+2);q('#jp-size').onclick=()=>adjust(18);
+adjust(size,false);q('#jp-minus').onclick=()=>adjust(size-2);q('#jp-plus').onclick=()=>adjust(size+2);q('#jp-size').onclick=()=>{try{localStorage.removeItem('paper-size')}catch{}adjust(defaultSize,false)};
 const excluded='.jp-ad,.wube,.wube-card,.jp-related,[data-wube-article],nav,form,[hidden],[aria-hidden=true]';
 const toc=q('#jp-toc'),tocNav=toc.querySelector('nav'),tocButton=q('#jp-list');
 const selector=window.JPDisplay?.tocH3===false?'h2':'h2,h3';
